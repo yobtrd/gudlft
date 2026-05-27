@@ -59,6 +59,9 @@ def purchasePlaces():
     if placesRequired > int(club['points']):
         flash("Not enough points")
         return render_template('booking.html', club=club, competition=competition), 403
+    elif placesRequired > int(competition["numberOfPlaces"]):
+        flash("There aren't that many places available")
+        return render_template('booking.html', club=club, competition=competition), 403
     else:
         competition["numberOfPlaces"] = (
             int(competition["numberOfPlaces"]) - placesRequired

@@ -18,11 +18,18 @@ def client(app):
 
 @pytest.fixture
 def test_clubs():
-    with open("tests/fixtures/clubs.json") as f:
+    with open("tests/fixtures/clubs_test.json") as f:
         return json.load(f)["clubs"]
 
 
 @pytest.fixture
 def test_competitions():
-    with open("tests/fixtures/competitions.json") as f:
+    with open("tests/fixtures/competitions_test.json") as f:
         return json.load(f)["competitions"]
+
+
+@pytest.fixture
+def mocked_data(mocker, test_clubs, test_competitions):
+    mocker.patch("server.clubs", test_clubs)
+    mocker.patch("server.competitions", test_competitions)
+    return {"clubs": test_clubs, "competitions": test_competitions}

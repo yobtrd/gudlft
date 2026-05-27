@@ -1,7 +1,7 @@
 class TestAuthentification:
 
-    def test_valid_email_can_connect(self, client):
-        email = "john@simplylift.co"
+    def test_valid_email_can_connect(self, mocked_data, client):
+        email = mocked_data["clubs"][0]["email"]
         response = client.post("/showSummary", data={"email": email})
 
         assert response.status_code == 200
@@ -20,43 +20,69 @@ class TestAuthentification:
 
 class TestBooking:
 
-    def test_club_book_correct_ammount(
-        self, mocker, client, test_clubs, test_competitions
-    ):
-        mocker.patch("server.clubs", test_clubs)
-        mocker.patch("server.competitions", test_competitions)
+    def test_club_book_correct_ammount(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][0]
+
         response = client.post(
             "/purchasePlaces",
             data={
-                "club": test_clubs[0]["name"],
-                "competition": test_competitions[0]["name"],
+                "club": club["name"],
+                "competition": competition["name"],
                 "places": "5",
             },
         )
+
         assert response.status_code == 200
-        assert test_competitions[0]["numberOfPlaces"] == 20
+        assert competition["numberOfPlaces"] == 20
         assert b"Great-booking complete!" in response.data
 
-    def test_club_book_more_than_their_point(
-        self, mocker, client, test_clubs, test_competitions
-    ):
-        mocker.patch("server.clubs", test_clubs)
-        mocker.patch("server.competitions", test_competitions)
+    def test_club_book_more_than_their_point(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][0]
+
         response = client.post(
             "/purchasePlaces",
             data={
-                "club": test_clubs[0]["name"],
-                "competition": test_competitions[0]["name"],
+                "club": club["name"],
+                "competition": competition["name"],
                 "places": "14",
             },
         )
+
         assert response.status_code == 403
         assert b"Not enough points" in response.data
 
-    def test_front_allow_booking_compared_to_club_points(
-        self, client, test_clubs, test_competitions
-    ):
-        response = client.get(
-            f"/book/{test_competitions[0]["name"]}/{test_clubs[0]["name"]}"
+    def test_front_allow_booking_compared_to_club_points(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][0]
+
+        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
+
+        assert f'max="{club["points"]}"' in response.data.decode()
+
+    def test_club_book_more_than_competition_places(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][1]
+
+        response = client.post(
+            "/purchasePlaces",
+            data={
+                "club": club["name"],
+                "competition": competition["name"],
+                "places": "10",
+            },
         )
-        assert f'max="{test_clubs[0]["points"]}"' in response.data.decode()
+
+        assert response.status_code == 403
+        assert b"There aren't that many places available"
+
+    def test_front_allow_booking_compared_to_competition_places(
+        self, mocked_data, client
+    ):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][1]
+
+        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
+
+        assert f'max="{competition["numberOfPlaces"]}"' in response.data.decode()
