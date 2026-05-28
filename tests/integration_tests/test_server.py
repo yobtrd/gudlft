@@ -86,3 +86,19 @@ class TestBooking:
         response = client.get(f"/book/{competition["name"]}/{club["name"]}")
 
         assert f'max="{competition["numberOfPlaces"]}"' in response.data.decode()
+
+    def test_booking_updates_club_points(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][0]
+
+        response = client.post(
+            "/purchasePlaces",
+            data={
+                "club": club["name"],
+                "competition": competition["name"],
+                "places": "10",
+            },
+        )
+
+        assert response.status_code == 200
+        assert club["points"] == 3
