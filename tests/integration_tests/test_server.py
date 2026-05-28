@@ -18,9 +18,9 @@ class TestAuthentification:
         assert b"Sorry, that email wasn&#39;t found" in redirected.data
 
 
-class TestBooking:
+class TestBookingBackend:
 
-    def test_club_book_correct_ammount(self, mocked_data, client):
+    def test_club_book_correct_ammount_on_valid_date(self, mocked_data, client):
         club = mocked_data["clubs"][0]
         competition = mocked_data["competitions"][0]
 
@@ -53,14 +53,6 @@ class TestBooking:
         assert response.status_code == 403
         assert b"Not enough points" in response.data
 
-    def test_front_allow_booking_compared_to_club_points(self, mocked_data, client):
-        club = mocked_data["clubs"][0]
-        competition = mocked_data["competitions"][0]
-
-        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
-
-        assert f'max="{club["points"]}"' in response.data.decode()
-
     def test_club_book_more_than_competition_places(self, mocked_data, client):
         club = mocked_data["clubs"][0]
         competition = mocked_data["competitions"][1]
@@ -77,16 +69,6 @@ class TestBooking:
         assert response.status_code == 403
         assert b"There aren't that many places available"
 
-    def test_front_allow_booking_compared_to_competition_places(
-        self, mocked_data, client
-    ):
-        club = mocked_data["clubs"][0]
-        competition = mocked_data["competitions"][1]
-
-        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
-
-        assert f'max="{competition["number_of_places"]}"' in response.data.decode()
-
     def test_booking_updates_club_points(self, mocked_data, client):
         club = mocked_data["clubs"][0]
         competition = mocked_data["competitions"][0]
@@ -102,3 +84,64 @@ class TestBooking:
 
         assert response.status_code == 200
         assert club["points"] == 3
+
+    def test_club_book_correct_ammount_on_past_date(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][2]
+
+        response = client.post(
+            "/purchase_places",
+            data={
+                "club": club["name"],
+                "competition": competition["name"],
+                "places": "5",
+            },
+        )
+
+        assert response.status_code == 403
+        assert b"That competition is over" in response.data
+
+
+class TestBookingFrontend:
+
+    def test_front_allow_booking_compared_to_club_points(self, mocked_data, client):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][0]
+
+        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
+
+        assert f'max="{club["points"]}"' in response.data.decode()
+
+    def test_front_allow_booking_compared_to_competition_places(
+        self, mocked_data, client
+    ):
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][1]
+
+        response = client.get(f"/book/{competition['name']}/{club['name']}")
+
+        assert f'max="{competition["number_of_places"]}"' in response.data.decode()
+
+    def test_front_disable_booking_when_no_places_in_competition(
+        self, mocked_data, client
+    ):
+
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][3]
+
+        response = client.post("/show_summary", data={"email": club["email"]})
+
+        assert (
+            f"/book/{competition['name']}/{club['name']}" not in response.data.decode()
+        )
+
+    def test_front_disable_booking_for_past_competition(self, mocked_data, client):
+
+        club = mocked_data["clubs"][0]
+        competition = mocked_data["competitions"][2]
+
+        response = client.post("/show_summary", data={"email": club["email"]})
+
+        assert (
+            f"/book/{competition['name']}/{club['name']}" not in response.data.decode()
+        )

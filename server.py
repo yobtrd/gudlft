@@ -1,5 +1,6 @@
 import json
 from flask import Flask, render_template, request, redirect, flash, url_for
+from datetime import datetime
 
 
 def load_clubs():
@@ -30,7 +31,18 @@ def index():
 def show_summary():
     try:
         club = [club for club in clubs if club["email"] == request.form["email"]][0]
-        return render_template("welcome.html", club=club, competitions=competitions)
+        enriched_competitions = [
+            {
+                **c,
+                "has_places": int(c["number_of_places"]) > 0,
+                "is_current": datetime.strptime(c["date"], "%Y-%m-%d %H:%M:%S")
+                > datetime.now(),
+            }
+            for c in competitions
+        ]
+        return render_template(
+            "welcome.html", club=club, competitions=enriched_competitions
+        )
     except IndexError:
         flash("Sorry, that email wasn't found")
         return redirect(url_for("index"))
@@ -40,6 +52,7 @@ def show_summary():
 def book(competition, club):
     found_club = [c for c in clubs if c["name"] == club][0]
     found_competition = [c for c in competitions if c["name"] == competition][0]
+
     if found_club and found_competition:
         return render_template(
             "booking.html", club=found_club, competition=found_competition
@@ -58,12 +71,16 @@ def purchase_places():
     places_required = int(request.form["places"])
     club_points = int(club["points"])
     competition_places = int(competition["number_of_places"])
+    competition_date = datetime.strptime(competition["date"], "%Y-%m-%d %H:%M:%S")
 
     if places_required > club_points:
         flash("Not enough points")
         return render_template("booking.html", club=club, competition=competition), 403
     elif places_required > competition_places:
         flash("There aren't that many places available")
+        return render_template("booking.html", club=club, competition=competition), 403
+    elif competition_date < datetime.now():
+        flash("That competition is over")
         return render_template("booking.html", club=club, competition=competition), 403
     else:
         competition["number_of_places"] = competition_places - places_required
