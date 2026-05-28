@@ -2,23 +2,23 @@ import json
 from flask import Flask, render_template, request, redirect, flash, url_for
 
 
-def loadClubs():
+def load_clubs():
     with open("clubs.json") as c:
-        listOfClubs = json.load(c)["clubs"]
-        return listOfClubs
+        list_of_clubs = json.load(c)["clubs"]
+        return list_of_clubs
 
 
-def loadCompetitions():
+def load_competitions():
     with open("competitions.json") as comps:
-        listOfCompetitions = json.load(comps)["competitions"]
-        return listOfCompetitions
+        list_of_competitions = json.load(comps)["competitions"]
+        return list_of_competitions
 
 
 app = Flask(__name__)
 app.secret_key = "something_special"
 
-competitions = loadCompetitions()
-clubs = loadClubs()
+competitions = load_competitions()
+clubs = load_clubs()
 
 
 @app.route("/")
@@ -26,8 +26,8 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/showSummary", methods=["POST"])
-def showSummary():
+@app.route("/show_summary", methods=["POST"])
+def show_summary():
     try:
         club = [club for club in clubs if club["email"] == request.form["email"]][0]
         return render_template("welcome.html", club=club, competitions=competitions)
@@ -38,36 +38,36 @@ def showSummary():
 
 @app.route("/book/<competition>/<club>")
 def book(competition, club):
-    foundClub = [c for c in clubs if c["name"] == club][0]
-    foundCompetition = [c for c in competitions if c["name"] == competition][0]
-    if foundClub and foundCompetition:
+    found_club = [c for c in clubs if c["name"] == club][0]
+    found_competition = [c for c in competitions if c["name"] == competition][0]
+    if found_club and found_competition:
         return render_template(
-            "booking.html", club=foundClub, competition=foundCompetition
+            "booking.html", club=found_club, competition=found_competition
         )
     else:
         flash("Something went wrong-please try again")
         return render_template("welcome.html", club=club, competitions=competitions)
 
 
-@app.route("/purchasePlaces", methods=["POST"])
-def purchasePlaces():
+@app.route("/purchase_places", methods=["POST"])
+def purchase_places():
     competition = [c for c in competitions if c["name"] == request.form["competition"]][
         0
     ]
     club = [c for c in clubs if c["name"] == request.form["club"]][0]
     places_required = int(request.form["places"])
-    club_points = int(club['points'])
-    competition_places = int(competition["numberOfPlaces"])
+    club_points = int(club["points"])
+    competition_places = int(competition["number_of_places"])
 
     if places_required > club_points:
         flash("Not enough points")
-        return render_template('booking.html', club=club, competition=competition), 403
+        return render_template("booking.html", club=club, competition=competition), 403
     elif places_required > competition_places:
         flash("There aren't that many places available")
-        return render_template('booking.html', club=club, competition=competition), 403
+        return render_template("booking.html", club=club, competition=competition), 403
     else:
-        competition["numberOfPlaces"] = competition_places - places_required
-        club['points'] = club_points - places_required
+        competition["number_of_places"] = competition_places - places_required
+        club["points"] = club_points - places_required
         flash("Great-booking complete!")
         return render_template("welcome.html", club=club, competitions=competitions)
 

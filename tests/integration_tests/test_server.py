@@ -2,14 +2,14 @@ class TestAuthentification:
 
     def test_valid_email_can_connect(self, mocked_data, client):
         email = mocked_data["clubs"][0]["email"]
-        response = client.post("/showSummary", data={"email": email})
+        response = client.post("/show_summary", data={"email": email})
 
         assert response.status_code == 200
         assert f"Welcome, {email}" in response.data.decode()
 
     def test_invalid_email_raise_error(self, client):
         email = "bademail@bad.com"
-        response = client.post("/showSummary", data={"email": email})
+        response = client.post("/show_summary", data={"email": email})
 
         assert response.status_code == 302
         assert response.location == "/"
@@ -25,7 +25,7 @@ class TestBooking:
         competition = mocked_data["competitions"][0]
 
         response = client.post(
-            "/purchasePlaces",
+            "/purchase_places",
             data={
                 "club": club["name"],
                 "competition": competition["name"],
@@ -34,7 +34,7 @@ class TestBooking:
         )
 
         assert response.status_code == 200
-        assert competition["numberOfPlaces"] == 20
+        assert competition["number_of_places"] == 20
         assert b"Great-booking complete!" in response.data
 
     def test_club_book_more_than_their_point(self, mocked_data, client):
@@ -42,7 +42,7 @@ class TestBooking:
         competition = mocked_data["competitions"][0]
 
         response = client.post(
-            "/purchasePlaces",
+            "/purchase_places",
             data={
                 "club": club["name"],
                 "competition": competition["name"],
@@ -66,7 +66,7 @@ class TestBooking:
         competition = mocked_data["competitions"][1]
 
         response = client.post(
-            "/purchasePlaces",
+            "/purchase_places",
             data={
                 "club": club["name"],
                 "competition": competition["name"],
@@ -85,14 +85,14 @@ class TestBooking:
 
         response = client.get(f"/book/{competition["name"]}/{club["name"]}")
 
-        assert f'max="{competition["numberOfPlaces"]}"' in response.data.decode()
+        assert f'max="{competition["number_of_places"]}"' in response.data.decode()
 
     def test_booking_updates_club_points(self, mocked_data, client):
         club = mocked_data["clubs"][0]
         competition = mocked_data["competitions"][0]
 
         response = client.post(
-            "/purchasePlaces",
+            "/purchase_places",
             data={
                 "club": club["name"],
                 "competition": competition["name"],
