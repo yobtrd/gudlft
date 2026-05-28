@@ -1,24 +1,29 @@
 {
     "competitions": [
         {
-            "name": "competition_full",
+            "name": "25_places_competition",
             "date": "2030-03-27 10:00:00",
             "number_of_places": "25"
         },
         {
-            "name": "Competition test with limited places",
+            "name": "5_places_competition",
             "date": "2030-10-22 13:30:00",
             "number_of_places": "5"
         },
         {
-            "name": "Past competition test",
-            "date": "2020-10-22 13:30:00",
-            "number_of_places": "5"
-        },
-        {
-            "name": "Competition without places test",
+            "name": "no_places_competition",
             "date": "2030-10-22 13:30:00",
             "number_of_places": "0"
+        },
+        {
+            "name": "valid_competition",
+            "date": "2030-10-22 13:30:00",
+            "number_of_places": "10"
+        },
+        {
+            "name": "past_competition",
+            "date": "2020-10-22 13:30:00",
+            "number_of_places": "5"
         }
     ]
 }

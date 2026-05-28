@@ -2,6 +2,16 @@
     {
         "name":"valid_club",
         "email":"validemail@valid.com",
-        "points":"13"
-    }   
+        "points":"10"
+    },
+    {
+        "name":"15_points_club",
+        "email":"validemail@valid.com",
+        "points":"15"
+    },
+    {
+        "name":"2_points_club",
+        "email":"validemail@valid.com",
+        "points":"2"
+    }     
 ]}
