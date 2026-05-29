@@ -1,5 +1,6 @@
-import pytest
 import json
+
+import pytest
 
 from server import app as original_app
 
@@ -29,7 +30,7 @@ def test_competitions():
 
 
 @pytest.fixture
-def mocked_data(mocker, test_clubs, test_competitions):
+def mock_data(mocker, test_clubs, test_competitions):
     mocker.patch("server.clubs", test_clubs)
     mocker.patch("server.competitions", test_competitions)
     return {"clubs": test_clubs, "competitions": test_competitions}

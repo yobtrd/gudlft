@@ -1,6 +1,7 @@
 import json
-from flask import Flask, render_template, request, redirect, flash, url_for
 from datetime import datetime
+
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 
 def load_clubs():
@@ -13,6 +14,14 @@ def load_competitions():
     with open("competitions.json") as comps:
         list_of_competitions = json.load(comps)["competitions"]
         return list_of_competitions
+
+
+def load_bookings():
+    try:
+        with open("bookings.json") as f:
+            return json.load(f)
+    except FileNotFoundError, json.JSONDecodeError:
+        return []
 
 
 app = Flask(__name__)
@@ -68,10 +77,12 @@ def purchase_places():
         0
     ]
     club = [c for c in clubs if c["name"] == request.form["club"]][0]
+
     places_required = int(request.form["places"])
     club_points = int(club["points"])
     competition_places = int(competition["number_of_places"])
     competition_date = datetime.strptime(competition["date"], "%Y-%m-%d %H:%M:%S")
+    already_booked = get_already_booked(club, competition)
 
     if places_required > club_points:
         flash("Not enough points")
@@ -82,11 +93,23 @@ def purchase_places():
     elif competition_date < datetime.now():
         flash("That competition is over")
         return render_template("booking.html", club=club, competition=competition), 403
+    elif places_required + already_booked > 12:
+        flash("You cannot book more than 12 places per competition")
+        return render_template("booking.html", club=club, competition=competition), 403
     else:
         competition["number_of_places"] = competition_places - places_required
         club["points"] = club_points - places_required
         flash("Great-booking complete!")
         return render_template("welcome.html", club=club, competitions=competitions)
+
+
+def get_already_booked(club, competition):
+    bookings = load_bookings()
+    return sum(
+        int(b["places_booked"])
+        for b in bookings
+        if b["club"] == club["name"] and b["competition"] == competition["name"]
+    )
 
 
 # TODO: Add route for points display

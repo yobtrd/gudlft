@@ -19,10 +19,7 @@
             {% endif %}
         {% endwith %}
 
-        {% set max_places = [
-            club.points|int,
-            competition.number_of_places|int
-        ] | min %}
+        {% set max_places = [club.points|int, competition.number_of_places|int, 12]|min %}
 
         <form action="/purchase_places" method="post">
             <input 
