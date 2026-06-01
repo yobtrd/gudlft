@@ -179,6 +179,28 @@ class TestBookingFrontend:
 
         assert 'max="12"' in response.data.decode()
 
+    def test_cannot_book_more_than_12_minus_already_booked(
+        self, mocker, mock_data, client
+    ):
+        club = get_data(mock_data["clubs"], "15_points_club")
+        competition = get_data(mock_data["competitions"], "25_places_competition")
+        mocker.patch(
+            "server.load_bookings",
+            return_value=[
+                {
+                    "competition": "25_places_competition",
+                    "club": "15_points_club",
+                    "places_booked": 10,
+                }
+            ],
+        )
+        club = get_data(mock_data["clubs"], "15_points_club")
+        competition = get_data(mock_data["competitions"], "25_places_competition")
+
+        response = client.get(f"/book/{competition['name']}/{club['name']}")
+
+        assert 'max="2"' in response.data.decode()
+
     def test_club_cannot_book_when_no_places(self, mock_data, client):
         club = get_data(mock_data["clubs"], "15_points_club")
         competition = get_data(mock_data["competitions"], "no_places_competition")
