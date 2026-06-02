@@ -105,6 +105,7 @@ class TestBookingBackend:
                 }
             ],
         )
+
         club = get_data(mock_data["clubs"], "15_points_club")
         competition = get_data(mock_data["competitions"], "25_places_competition")
 

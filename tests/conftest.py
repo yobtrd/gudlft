@@ -30,7 +30,16 @@ def test_competitions():
 
 
 @pytest.fixture
+def test_bookings():
+    with open("tests/fixtures/bookings_test.json") as f:
+        return json.load(f)["bookings"]
+
+
+@pytest.fixture
 def mock_data(mocker, test_clubs, test_competitions):
     mocker.patch("server.clubs", test_clubs)
     mocker.patch("server.competitions", test_competitions)
+    mocker.patch("server.save_clubs", return_value=None)
+    mocker.patch("server.save_competitions", return_value=None)
+    mocker.patch("server.save_bookings", return_value=None)
     return {"clubs": test_clubs, "competitions": test_competitions}
