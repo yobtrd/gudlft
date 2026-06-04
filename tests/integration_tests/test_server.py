@@ -39,7 +39,7 @@ class TestBookingBackend:
         )
 
         assert response.status_code == 200
-        assert competition["number_of_places"] == 20
+        assert competition["places"] == 20
         assert b"Great-booking complete!" in response.data
 
     def test_club_book_more_than_their_points(self, mock_data, client):
@@ -170,7 +170,7 @@ class TestBookingFrontend:
 
         response = client.get(f"/book/{competition['name']}/{club['name']}")
 
-        assert f'max="{competition["number_of_places"]}"' in response.data.decode()
+        assert f'max="{competition["places"]}"' in response.data.decode()
 
     def test_club_cannot_book_more_than_12_places(self, mock_data, client):
         club = get_data(mock_data["clubs"], "15_points_club")

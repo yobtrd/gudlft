@@ -1,7 +1,17 @@
-import json
 from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, request, url_for
+from storage import (
+    get_club_by_email,
+    get_club_by_name,
+    get_competition_by_name,
+    load_bookings,
+    load_clubs,
+    load_competitions,
+    save_bookings,
+    save_clubs,
+    save_competitions,
+)
 
 app = Flask(__name__)
 app.secret_key = "something_special"
@@ -11,41 +21,6 @@ class BookingValidationError(Exception):
     def __init__(self, message):
         self.message = message
         super().__init__(message)
-
-
-def load_clubs():
-    with open("clubs.json") as c:
-        list_of_clubs = json.load(c)["clubs"]
-        return list_of_clubs
-
-
-def load_competitions():
-    with open("competitions.json") as comps:
-        list_of_competitions = json.load(comps)["competitions"]
-        return list_of_competitions
-
-
-def load_bookings():
-    try:
-        with open("bookings.json") as f:
-            return json.load(f)["bookings"]
-    except FileNotFoundError, json.JSONDecodeError:
-        return []
-
-
-def save_clubs(clubs_list, path="clubs.json"):
-    with open(path, "w") as f:
-        json.dump({"clubs": clubs_list}, f, indent=4)
-
-
-def save_competitions(competitions_list, path="competitions.json"):
-    with open(path, "w") as f:
-        json.dump({"competitions": competitions_list}, f, indent=4)
-
-
-def save_bookings(bookings_list, path="bookings.json"):
-    with open(path, "w") as f:
-        json.dump({"bookings": bookings_list}, f, indent=4)
 
 
 competitions = load_competitions()
@@ -70,17 +45,15 @@ def render_booking_page(club, competition, status_code=200):
     )
 
 
-def validate_booking(
-    club, competition, club_points, competition_places, places_required
-):
+def validate_booking(club, competition, places_required):
     already_booked = get_already_booked(club, competition)
     competition_date = parse_date(competition["date"])
 
     if competition_date < datetime.now():
         raise BookingValidationError("That competition is over")
-    elif places_required > club_points:
+    elif places_required > club["points"]:
         raise BookingValidationError("Not enough points")
-    elif places_required > competition_places:
+    elif places_required > competition["places"]:
         raise BookingValidationError("There aren't that many places available")
     elif places_required + already_booked > 12:
         raise BookingValidationError(
@@ -91,22 +64,20 @@ def validate_booking(
 def get_already_booked(club, competition):
     bookings = load_bookings()
     return sum(
-        int(b["places_booked"])
+        b["places_booked"]
         for b in bookings
         if b["club"] == club["name"] and b["competition"] == competition["name"]
     )
 
 
 def calculate_max_booking(club, competition, already_booked):
-    club_points = int(club["points"])
-    competition_places = int(competition["number_of_places"])
-    return min(club_points, competition_places, 12 - already_booked)
+    return min(club["points"], competition["places"], 12 - already_booked)
 
 
 def enrich_competition(competition):
     return {
         **competition,
-        "has_places": int(competition["number_of_places"]) > 0,
+        "has_places": competition["places"] > 0,
         "is_current": parse_date(competition["date"]) > datetime.now(),
     }
 
@@ -122,42 +93,34 @@ def index():
 
 @app.route("/show_summary", methods=["POST"])
 def show_summary():
+    email = request.form.get("email")
     try:
-        club = [club for club in clubs if club["email"] == request.form["email"]][0]
+        club = get_club_by_email(email, clubs)
         return render_welcome_page(club)
-    except IndexError:
-        flash("Sorry, that email wasn't found")
+    except (ValueError, LookupError) as e:
+        flash(str(e))
         return redirect(url_for("index"))
 
 
 @app.route("/book/<competition>/<club>")
 def book(competition, club):
-    found_club = [c for c in clubs if c["name"] == club][0]
-    found_competition = [c for c in competitions if c["name"] == competition][0]
-
-    if found_club and found_competition:
+    try:
+        found_club = get_club_by_name(club, clubs)
+        found_competition = get_competition_by_name(competition, competitions)
         return render_booking_page(found_club, found_competition)
-    else:
+    except ValueError, LookupError:
         flash("Something went wrong-please try again")
         return render_welcome_page(club)
 
 
 @app.route("/purchase_places", methods=["POST"])
 def purchase_places():
-    competition = [c for c in competitions if c["name"] == request.form["competition"]][
-        0
-    ]
-    club = [c for c in clubs if c["name"] == request.form["club"]][0]
+    club = get_club_by_name(request.form.get("club"), clubs)
+    competition = get_competition_by_name(request.form.get("competition"), competitions)
     places_required = int(request.form["places"])
 
     try:
-        validate_booking(
-            club,
-            competition,
-            int(club["points"]),
-            int(competition["number_of_places"]),
-            places_required,
-        )
+        validate_booking(club, competition, places_required)
         update_and_save_booking(club, competition, places_required)
         flash("Great-booking complete!")
         return render_welcome_page(club)
@@ -168,32 +131,30 @@ def purchase_places():
 
 
 def update_and_save_booking(club, competition, places_required):
-    club["points"] = int(club["points"]) - places_required
-    competition["number_of_places"] = (
-        int(competition["number_of_places"]) - places_required
-    )
-    bookings = update_or_create_booking(
-        club["name"], competition["name"], places_required
-    )
+    club["points"] -= places_required
+    competition["places"] -= places_required
+    bookings = update_or_create_booking(club, competition, places_required)
 
     save_clubs(clubs)
     save_competitions(competitions)
     save_bookings(bookings)
 
 
-def update_or_create_booking(club_name, competition_name, new_places):
+def update_or_create_booking(club, competition, places_required):
     bookings = load_bookings()
+    competition_name = competition["name"]
+    club_name = club["name"]
 
     for booking in bookings:
         if booking["club"] == club_name and booking["competition"] == competition_name:
-            booking["places_booked"] += new_places
+            booking["places_booked"] += places_required
             return bookings
 
     bookings.append(
         {
             "club": club_name,
             "competition": competition_name,
-            "places_booked": new_places,
+            "places_booked": places_required,
         }
     )
     return bookings

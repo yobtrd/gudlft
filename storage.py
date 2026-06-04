@@ -1,0 +1,72 @@
+import json
+
+
+def load_json(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError, json.decoder.JSONDecodeError:
+        return {}
+
+
+def save_json(path, key, data):
+    with open(path, "w") as f:
+        json.dump({key: data}, f, indent=4)
+
+
+def load_clubs(path="clubs.json"):
+    data = load_json(path)
+    clubs = data.get("clubs", [])
+    for c in clubs:
+        c["points"] = int(c["points"])
+    return clubs
+
+
+def load_competitions(path="competitions.json"):
+    data = load_json(path)
+    competitions = data.get("competitions", [])
+    for c in competitions:
+        c["places"] = int(c["places"])
+    return competitions
+
+
+def load_bookings(path="bookings.json"):
+    data = load_json(path)
+    bookings = data.get("bookings", [])
+    for b in bookings:
+        b["places_booked"] = int(b["places_booked"])
+    return bookings
+
+
+def save_clubs(clubs, path="clubs.json"):
+    clubs_to_save = [{**c, "points": str(c["points"])} for c in clubs]
+    save_json(path, "clubs", clubs_to_save)
+
+
+def save_competitions(competitions, path="competitions.json"):
+    comps_to_save = [{**c, "places": str(c["places"])} for c in competitions]
+    save_json(path, "competitions", comps_to_save)
+
+
+def save_bookings(bookings, path="bookings.json"):
+    bookings_to_save = [
+        {**b, "places_booked": str(b["places_booked"])} for b in bookings
+    ]
+    save_json(path, "bookings", bookings_to_save)
+
+
+def get_club_by_email(email, clubs):
+    if not email:
+        raise ValueError("Email cannot be empty")
+    club = next((c for c in clubs if c["email"] == email), None)
+    if not club:
+        raise LookupError("Sorry, that email wasn't found")
+    return club
+
+
+def get_club_by_name(name, clubs):
+    return next((c for c in clubs if c["name"] == name), None)
+
+
+def get_competition_by_name(name, competitions):
+    return next((c for c in competitions if c["name"] == name), None)

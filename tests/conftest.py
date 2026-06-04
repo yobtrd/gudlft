@@ -1,8 +1,12 @@
-import json
-
 import pytest
 
 from server import app as original_app
+from server import load_bookings, load_clubs, load_competitions
+
+
+@pytest.fixture
+def sample_club():
+    return {"name": "Sample Club", "points": "20"}
 
 
 @pytest.fixture
@@ -19,20 +23,17 @@ def client(app):
 
 @pytest.fixture
 def test_clubs():
-    with open("tests/fixtures/clubs_test.json") as f:
-        return json.load(f)["clubs"]
+    return load_clubs("tests/fixtures/clubs_test.json")
 
 
 @pytest.fixture
 def test_competitions():
-    with open("tests/fixtures/competitions_test.json") as f:
-        return json.load(f)["competitions"]
+    return load_competitions("tests/fixtures/competitions_test.json")
 
 
 @pytest.fixture
 def test_bookings():
-    with open("tests/fixtures/bookings_test.json") as f:
-        return json.load(f)["bookings"]
+    return load_bookings("tests/fixtures/bookings_test.json")
 
 
 @pytest.fixture

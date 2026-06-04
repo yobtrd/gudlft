@@ -7,7 +7,7 @@
 
     <body>
         <h2>{{ competition.name }}</h2>
-        <p>Places available: {{ competition.number_of_places }}</p>
+        <p>Places available: {{ competition.places }}</p>
 
         {% with messages = get_flashed_messages() %}
             {% if messages %}
