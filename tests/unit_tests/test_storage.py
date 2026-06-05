@@ -1,6 +1,7 @@
 import json
 
 import pytest
+
 from storage import (
     get_club_by_email,
     get_club_by_name,

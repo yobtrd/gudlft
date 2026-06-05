@@ -96,7 +96,7 @@ class TestBookingBackend:
         club = get_data(mock_data["clubs"], "15_points_club")
         competition = get_data(mock_data["competitions"], "25_places_competition")
         mocker.patch(
-            "server.load_bookings",
+            "services.load_bookings",
             return_value=[
                 {
                     "competition": "25_places_competition",
@@ -160,7 +160,7 @@ class TestBookingFrontend:
         club = get_data(mock_data["clubs"], "2_points_club")
         competition = get_data(mock_data["competitions"], "25_places_competition")
 
-        response = client.get(f"/book/{competition["name"]}/{club["name"]}")
+        response = client.get(f"/book/{competition['name']}/{club['name']}")
 
         assert f'max="{club["points"]}"' in response.data.decode()
 

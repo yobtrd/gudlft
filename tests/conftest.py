@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 import pytest
 
 from server import app as original_app
@@ -38,9 +40,14 @@ def test_bookings():
 
 @pytest.fixture
 def mock_data(mocker, test_clubs, test_competitions):
-    mocker.patch("server.clubs", test_clubs)
-    mocker.patch("server.competitions", test_competitions)
-    mocker.patch("server.save_clubs", return_value=None)
-    mocker.patch("server.save_competitions", return_value=None)
-    mocker.patch("server.save_bookings", return_value=None)
-    return {"clubs": test_clubs, "competitions": test_competitions}
+    clubs_copy = deepcopy(test_clubs)
+    competitions_copy = deepcopy(test_competitions)
+
+    mocker.patch("server.clubs", clubs_copy)
+    mocker.patch("server.competitions", competitions_copy)
+
+    mocker.patch("services.save_clubs", return_value=None)
+    mocker.patch("services.save_competitions", return_value=None)
+    mocker.patch("services.save_bookings", return_value=None)
+
+    return {"clubs": clubs_copy, "competitions": competitions_copy}
