@@ -8,6 +8,7 @@ from utils import parse_date
 def test_parse_date_valid_format():
     date_str = "2024-12-31 23:59:59"
     expected = datetime(2024, 12, 31, 23, 59, 59)
+
     assert parse_date(date_str) == expected
 
 
