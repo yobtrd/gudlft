@@ -15,7 +15,7 @@ from services import (
 
 # Fixtures for validate_bookings
 # ===============================
-@pytest.fixture()
+@pytest.fixture
 def valid_booking_context():
     return {
         "club": {"name": "Club test", "points": 20},

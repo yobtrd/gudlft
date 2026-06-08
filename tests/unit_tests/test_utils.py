@@ -13,5 +13,5 @@ def test_parse_date_valid_format():
 
 
 def test_parse_date_invalid_format():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="does not match format"):
         parse_date("31/12/2024")

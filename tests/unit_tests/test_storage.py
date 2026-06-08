@@ -198,9 +198,8 @@ def test_get_club_by_email_invalid():
 def test_get_club_by_mail_empty():
     club = []
 
-    with pytest.raises(ValueError) as exc:
+    with pytest.raises(ValueError, match="Email cannot be empty"):
         get_club_by_email("", club)
-    assert "Email cannot be empty" in str(exc.value)
 
 
 def test_get_club_by_name_valid():

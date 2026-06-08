@@ -2,9 +2,9 @@ def get_data(data, name):
     return next(d for d in data if d["name"] == name)
 
 
-# /show_summary
+# GET /show_summary
 # ===============================
-def test_club_cannot_book_when_no_places_frontend(mock_data, client):
+def test_club_cannot_book_when_no_places(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
     competition = get_data(mock_data["competitions"], "no_places_competition")
 
@@ -13,7 +13,7 @@ def test_club_cannot_book_when_no_places_frontend(mock_data, client):
     assert f"/book/{competition['name']}/{club['name']}" not in response.data.decode()
 
 
-def test_club_cannot_book_past_competition_frontend(mock_data, client):
+def test_club_cannot_book_past_competition_on_summary(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
     competition = get_data(mock_data["competitions"], "past_competition")
 
@@ -22,9 +22,9 @@ def test_club_cannot_book_past_competition_frontend(mock_data, client):
     assert f"/book/{competition['name']}/{club['name']}" not in response.data.decode()
 
 
-# /book/<competition>/<club>
+# GET /book/<competition>/<club>
 # ================================
-def test_club_cannot_book_more_than_points_frontend(mock_data, client):
+def test_club_cannot_book_more_than_points(mock_data, client):
     club = get_data(mock_data["clubs"], "2_points_club")
     competition = get_data(mock_data["competitions"], "25_places_competition")
 
@@ -33,7 +33,7 @@ def test_club_cannot_book_more_than_points_frontend(mock_data, client):
     assert f'max="{club["points"]}"' in response.data.decode()
 
 
-def test_club_cannot_book_more_than_places_frontend(mock_data, client):
+def test_club_cannot_book_more_than_places(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
     competition = get_data(mock_data["competitions"], "5_places_competition")
 
@@ -42,7 +42,7 @@ def test_club_cannot_book_more_than_places_frontend(mock_data, client):
     assert f'max="{competition["places"]}"' in response.data.decode()
 
 
-def test_club_cannot_book_more_than_12_places_frontend(mock_data, client):
+def test_club_cannot_book_more_than_12_places(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
     competition = get_data(mock_data["competitions"], "25_places_competition")
 
@@ -72,7 +72,7 @@ def test_cannot_book_more_than_12_minus_already_booked(mocker, mock_data, client
     assert 'max="2"' in response.data.decode()
 
 
-# /purchase_places
+# POST /purchase_places
 # ==================================
 def test_club_book_valid_amount(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
@@ -190,7 +190,7 @@ def test_booking_updates_club_points(mock_data, client):
     assert club["points"] == 5
 
 
-def test_club_cannot_book_past_competition_backend(mock_data, client):
+def test_club_cannot_book_past_competition_on_post(mock_data, client):
     club = get_data(mock_data["clubs"], "15_points_club")
     competition = get_data(mock_data["competitions"], "past_competition")
 

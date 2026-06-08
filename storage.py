@@ -5,7 +5,7 @@ def load_json(path):
     try:
         with open(path) as f:
             return json.load(f)
-    except FileNotFoundError, json.decoder.JSONDecodeError:
+    except (FileNotFoundError, json.decoder.JSONDecodeError):
         return {}
 
 

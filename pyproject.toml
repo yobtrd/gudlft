@@ -16,6 +16,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+dev = [
+    "ruff>=0.15.16",
+]
 test = [
     "coverage>=7.14.0",
     "locust>=1.6.0",
@@ -25,3 +28,14 @@ test = [
     "pytest-mock>=3.15.1",
     "selenium>=4.44.0",
 ]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+

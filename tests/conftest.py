@@ -2,8 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from server import app as original_app
-from server import load_bookings, load_clubs, load_competitions
+from server import app as original_app, load_bookings, load_clubs, load_competitions
 
 
 @pytest.fixture
@@ -14,7 +13,7 @@ def sample_club():
 @pytest.fixture
 def app():
     original_app.testing = True
-    yield original_app
+    return original_app
 
 
 @pytest.fixture

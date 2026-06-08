@@ -6,4 +6,5 @@ lib
 env
 venv
 .envrc
+.vscode
 __pycache__

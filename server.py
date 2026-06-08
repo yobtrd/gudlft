@@ -65,7 +65,7 @@ def book(competition, club):
         club = get_club_by_name(club, clubs)
         competition = get_competition_by_name(competition, competitions)
         return render_booking_page(club, competition)
-    except ValueError, LookupError:
+    except (ValueError, LookupError):
         flash("Something went wrong-please try again")
         return render_welcome_page(club)
 
