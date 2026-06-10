@@ -87,7 +87,9 @@ def purchase_places():
         return render_booking_page(club, competition, status_code=403)
 
 
-# TODO: Add route for points display
+@app.route("/points_board", methods=["get"])
+def show_points_board():
+    return render_template("board.html", clubs=load_clubs())
 
 
 @app.route("/logout")

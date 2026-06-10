@@ -1,0 +1,30 @@
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>club points board | GUDLFT</title>
+    </head>
+
+    <style>
+        table, th, td {
+            border-collapse: collapse; 
+            border: 1px solid
+        }
+    </style>
+
+    <body>
+        <table>
+            <tr>
+                <th>Club</th>
+                <th>Points</th>
+            </tr>
+            {% for club in clubs %}
+                <tr>
+                    <td>{{ club.name }}</td>
+                    <td>{{ club.points }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </body>
+
+</html>
