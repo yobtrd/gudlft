@@ -13,5 +13,10 @@
         "name":"2_points_club",
         "email":"validemail@valid.com",
         "points":"2"
-    }  
+    },
+    {
+        "name":"no_points_club",
+        "email":"validemail@valid.com",
+        "points":"0"
+    }    
 ]}

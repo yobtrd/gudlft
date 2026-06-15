@@ -8,6 +8,10 @@
     <body>
         <h2>{{ competition.name }}</h2>
         <p>Places available: {{ competition.places }}</p>
+        <p>Points available: {{ club.points }}</p>
+        {% if already_booked %}
+            <p> Places already booked for this competition: {{ already_booked }}</p>
+        {% endif %}
 
         {% with messages = get_flashed_messages() %}
             {% if messages %}

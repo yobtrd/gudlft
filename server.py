@@ -37,7 +37,11 @@ def render_booking_page(club, competition, status_code=200):
     max_places = min(club["points"], competition["places"], 12 - already_booked)
     return (
         render_template(
-            "booking.html", club=club, competition=competition, max_places=max_places
+            "booking.html",
+            club=club,
+            competition=competition,
+            max_places=max_places,
+            already_booked=already_booked,
         ),
         status_code,
     )
