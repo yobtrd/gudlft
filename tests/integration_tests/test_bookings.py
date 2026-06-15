@@ -105,7 +105,7 @@ def test_club_cannot_book_more_than_their_points(mock_data, client):
         },
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 400
     assert b"Not enough points" in response.data
 
 
@@ -122,7 +122,7 @@ def test_club_book_more_than_competition_places(mock_data, client):
         },
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 400
     assert b"There aren't that many places available"
 
 
@@ -139,7 +139,7 @@ def test_club_book_more_than_12_places_at_once(mock_data, client):
         },
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 400
     assert b"You cannot book more than 12 places per competition"
 
 
@@ -169,7 +169,7 @@ def test_club_book_more_than_12_places_in_installments(mocker, mock_data, client
         },
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 400
     assert b"You cannot book more than 12 places per competition"
 
 
@@ -203,5 +203,5 @@ def test_club_cannot_book_past_competition_on_post(mock_data, client):
         },
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 400
     assert b"That competition is over" in response.data

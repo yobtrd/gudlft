@@ -8,7 +8,7 @@ from services import (
     enrich_competition,
     get_already_booked,
     update_and_save_booking,
-    update_or_create_booking_json,
+    update_booking_json,
     validate_booking,
 )
 
@@ -144,40 +144,42 @@ def test_enrich_competition_add_keys(mocker):
     }
 
 
-# update_or_create_booking_json
+# update_booking_json
 # ===============================
-def test_update_or_create_booking_json_combines_existing_places(mocker):
-    bookings_data = [
-        {
-            "competition": "Competition test",
-            "club": "Club test",
-            "places_booked": 5,
-        }
-    ]
-    mocker.patch("services.load_bookings", return_value=bookings_data)
-    club = {"name": "Club test"}
-    competition = {"name": "Competition test"}
-    places_required = 5
-
-    update_or_create_booking_json(club, competition, places_required)
-
-    assert bookings_data[0]["places_booked"] == 10
-
-
-def test_update_or_create_booking_json_create_new_file_if_none(mocker):
+def test_update_booking_json_create_new_file(mocker):
     bookings_data = []
     mocker.patch("services.load_bookings", return_value=bookings_data)
+    mocker.patch("services.current_time", return_value=datetime(2020, 1, 1, 0, 0, 0))
     club = {"name": "Club test"}
     competition = {"name": "Competition test"}
     places_required = 5
 
-    update_or_create_booking_json(club, competition, places_required)
+    update_booking_json(club, competition, places_required)
 
     assert bookings_data[0] == {
         "competition": "Competition test",
         "club": "Club test",
         "places_booked": 5,
+        "date_booked": "2020-01-01 00:00:00",
     }
+
+
+def test_update_booking_json_appends_to_existing(mocker):
+    existing_bookings = [
+        {
+            "competition": "Old Competition",
+            "club": "Old Club",
+            "places_booked": 3,
+            "date_booked": "2019-01-01 00:00:00",
+        }
+    ]
+    mocker.patch("services.load_bookings", return_value=existing_bookings)
+    mocker.patch("services.current_time", return_value=datetime(2020, 1, 1, 0, 0, 0))
+
+    update_booking_json({"name": "New Club"}, {"name": "New Competition"}, 5)
+
+    assert len(existing_bookings) == 2
+    assert existing_bookings[1]["club"] == "New Club"
 
 
 # update_and_save_bookings
@@ -192,7 +194,7 @@ def test_update_and_save_bookings_update_club_points_and_comps_places(mocker):
     clubs = [club]
     competitions = [competition]
     bookings = []
-    mocker.patch("services.update_or_create_booking_json", return_value=bookings)
+    mocker.patch("services.update_booking_json", return_value=bookings)
     places_required = 5
 
     update_and_save_booking(club, competition, clubs, competitions, places_required)
@@ -211,7 +213,7 @@ def test_update_and_save_booking_updates_resources(mocker):
     clubs = [club]
     competitions = [competition]
     bookings = []
-    mocker.patch("services.update_or_create_booking_json", return_value=bookings)
+    mocker.patch("services.update_booking_json", return_value=bookings)
     places_required = 10
 
     update_and_save_booking(club, competition, clubs, competitions, places_required)

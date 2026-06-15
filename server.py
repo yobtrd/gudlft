@@ -84,7 +84,7 @@ def purchase_places():
 
     except BookingValidationError as e:
         flash(str(e))
-        return render_booking_page(club, competition, status_code=403)
+        return render_booking_page(club, competition, status_code=400)
 
 
 @app.route("/points_board", methods=["get"])

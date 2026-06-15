@@ -44,21 +44,18 @@ def enrich_competition(competition):
     }
 
 
-def update_or_create_booking_json(club, competition, places_required):
+def update_booking_json(club, competition, places_required):
     bookings = load_bookings()
     competition_name = competition["name"]
     club_name = club["name"]
-
-    for booking in bookings:
-        if booking["club"] == club_name and booking["competition"] == competition_name:
-            booking["places_booked"] += places_required
-            return bookings
+    date = current_time().strftime("%Y-%m-%d %H:%M:%S")
 
     bookings.append(
         {
             "club": club_name,
             "competition": competition_name,
             "places_booked": places_required,
+            "date_booked": date,
         }
     )
     return bookings
@@ -67,7 +64,7 @@ def update_or_create_booking_json(club, competition, places_required):
 def update_and_save_booking(club, competition, clubs, competitions, places_required):
     club["points"] -= places_required
     competition["places"] -= places_required
-    bookings = update_or_create_booking_json(club, competition, places_required)
+    bookings = update_booking_json(club, competition, places_required)
 
     save_clubs(clubs)
     save_competitions(competitions)
