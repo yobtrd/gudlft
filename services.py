@@ -15,7 +15,7 @@ def get_already_booked(club, competition, bookings):
     return sum(
         b["places_booked"]
         for b in bookings
-        if b["club"] == club["name"] and b["competition"] == competition["name"]
+        if b["club"] == club["id"] and b["competition"] == competition["id"]
     )
 
 
@@ -46,14 +46,14 @@ def enrich_competition(competition):
 
 def update_booking_json(club, competition, places_required):
     bookings = load_bookings()
-    competition_name = competition["name"]
-    club_name = club["name"]
+    competition_id = competition["id"]
+    club_id = club["id"]
     date = current_time().strftime("%Y-%m-%d %H:%M:%S")
 
     bookings.append(
         {
-            "club": club_name,
-            "competition": competition_name,
+            "club": club_id,
+            "competition": competition_id,
             "places_booked": places_required,
             "date_booked": date,
         }

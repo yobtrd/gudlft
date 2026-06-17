@@ -11,8 +11,8 @@ from services import (
 )
 from storage import (
     get_club_by_email,
-    get_club_by_name,
-    get_competition_by_name,
+    get_club_by_id,
+    get_competition_by_id,
     load_bookings,
     load_clubs,
     load_competitions,
@@ -71,8 +71,8 @@ def show_summary():
 @app.route("/book/<competition>/<club>")
 def book(competition, club):
     try:
-        club = get_club_by_name(club, clubs)
-        competition = get_competition_by_name(competition, competitions)
+        club = get_club_by_id(club, clubs)
+        competition = get_competition_by_id(competition, competitions)
         return render_booking_page(club, competition)
     except (ValueError, LookupError):
         flash("Something went wrong-please try again")
@@ -81,8 +81,8 @@ def book(competition, club):
 
 @app.route("/purchase_places", methods=["POST"])
 def purchase_places():
-    club = get_club_by_name(request.form.get("club"), clubs)
-    competition = get_competition_by_name(request.form.get("competition"), competitions)
+    club = get_club_by_id(request.form.get("club"), clubs)
+    competition = get_competition_by_id(request.form.get("competition"), competitions)
     places_required = int(request.form["places"])
 
     try:

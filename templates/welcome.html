@@ -29,7 +29,7 @@
                     Date: {{ competition.date }}<br>
                     Number of Places: {{ competition.places }}
                     {% if competition.has_places and competition.is_current and club.points > 0 %}
-                        <a href="{{ url_for('book', competition=competition.name, club=club.name) }}">Book Places</a>
+                        <a href="{{ url_for('book', competition=competition.id, club=club.id) }}">Book Places</a>
                     {% endif %}
                     <hr>
                 </li>

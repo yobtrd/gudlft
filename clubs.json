@@ -1,15 +1,18 @@
 {"clubs":[
     {
         "name":"Simply Lift",
+        "id":"simply_lift",
         "email":"john@simplylift.co",
         "points":"13"
     },
     {
         "name":"Iron Temple",
+        "id": "iron_temple",
         "email": "admin@irontemple.com",
         "points":"4"
     },
     {   "name":"She Lifts",
+        "id": "she_lifts",
         "email": "kate@shelifts.co.uk",
         "points":"12"
     }

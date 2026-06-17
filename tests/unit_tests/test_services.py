@@ -18,9 +18,10 @@ from services import (
 @pytest.fixture
 def valid_booking_context():
     return {
-        "club": {"name": "Club test", "points": 20},
+        "club": {"name": "Club test", "id": "club_test", "points": 20},
         "competition": {
             "name": "Competition test",
+            "id": "competition_test",
             "date": "2100-01-01 00:00:00",
             "places": 20,
         },
@@ -82,19 +83,23 @@ def test_validate_bookings_more_than_12_places(mocked_booking_context):
 def test_get_already_booked_sums_places_booked():
     bookings = [
         {
-            "competition": "Competition test",
-            "club": "Club test",
+            "competition": "competition_test",
+            "club": "club_test",
             "places_booked": 5,
         },
         {
-            "competition": "Competition test",
-            "club": "Club test",
+            "competition": "competition_test",
+            "club": "club_test",
             "places_booked": 3,
         },
-        {"competition": "Other comp", "club": "Club test", "places_booked": 10},
+        {
+            "competition": "other_competition_test",
+            "club": "club_test",
+            "places_booked": 10,
+        },
     ]
-    competition = {"name": "Competition test"}
-    club = {"name": "Club test"}
+    competition = {"id": "competition_test"}
+    club = {"id": "club_test"}
 
     result = get_already_booked(club, competition, bookings)
     assert result == 8
@@ -102,8 +107,8 @@ def test_get_already_booked_sums_places_booked():
 
 def test_get_already_booked_return_0_if_no_file():
     bookings = []
-    competition = {"name": "Competition test"}
-    club = {"name": "Club test"}
+    competition = {"id": "competition_test"}
+    club = {"id": "club_test"}
 
     result = get_already_booked(club, competition, bookings)
     assert result == 0
@@ -111,14 +116,14 @@ def test_get_already_booked_return_0_if_no_file():
 
 def test_get_already_booked_ignores_other_clubs_or_comps():
     bookings = [
-        {"competition": "Comp1", "club": "Club1", "places_booked": 2},
-        {"competition": "Comp2", "club": "Club2", "places_booked": 3},
+        {"competition": "competition_test1", "club": "club_test1", "places_booked": 2},
+        {"competition": "competition_test2", "club": "club_test2", "places_booked": 3},
     ]
-    competition = {"name": "Comp1"}
-    club = {"name": "Club2"}
+    competition = {"id": "competition_test1"}
+    club = {"id": "club_test1"}
 
     result = get_already_booked(club, competition, bookings)
-    assert result == 0
+    assert result == 2
 
 
 # enrich_competition
@@ -150,15 +155,15 @@ def test_update_booking_json_create_new_file(mocker):
     bookings_data = []
     mocker.patch("services.load_bookings", return_value=bookings_data)
     mocker.patch("services.current_time", return_value=datetime(2020, 1, 1, 0, 0, 0))
-    club = {"name": "Club test"}
-    competition = {"name": "Competition test"}
+    club = {"id": "club_test"}
+    competition = {"id": "competition_test"}
     places_required = 5
 
     update_booking_json(club, competition, places_required)
 
     assert bookings_data[0] == {
-        "competition": "Competition test",
-        "club": "Club test",
+        "competition": "competition_test",
+        "club": "club_test",
         "places_booked": 5,
         "date_booked": "2020-01-01 00:00:00",
     }
@@ -167,19 +172,22 @@ def test_update_booking_json_create_new_file(mocker):
 def test_update_booking_json_appends_to_existing(mocker):
     existing_bookings = [
         {
-            "competition": "Old Competition",
-            "club": "Old Club",
+            "competition": "old_competition",
+            "club": "old_club",
             "places_booked": 3,
             "date_booked": "2019-01-01 00:00:00",
         }
     ]
     mocker.patch("services.load_bookings", return_value=existing_bookings)
     mocker.patch("services.current_time", return_value=datetime(2020, 1, 1, 0, 0, 0))
+    club = {"id": "new_club"}
+    competition = {"id": "new_competition"}
+    places_required = 5
 
-    update_booking_json({"name": "New Club"}, {"name": "New Competition"}, 5)
+    update_booking_json(club, competition, places_required)
 
     assert len(existing_bookings) == 2
-    assert existing_bookings[1]["club"] == "New Club"
+    assert existing_bookings[1]["club"] == "new_club"
 
 
 # update_and_save_bookings
@@ -189,8 +197,8 @@ def test_update_and_save_bookings_update_club_points_and_comps_places(mocker):
     mocker.patch("services.save_competitions")
     mocker.patch("services.save_bookings")
 
-    club = {"name": "Club test", "points": 10}
-    competition = {"name": "Competition test", "places": 15}
+    club = {"id": "club_test", "name": "Club test", "points": 10}
+    competition = {"id": "comp_test", "name": "Competition test", "places": 15}
     clubs = [club]
     competitions = [competition]
     bookings = []
@@ -208,8 +216,8 @@ def test_update_and_save_booking_updates_resources(mocker):
     mock_save_competitions = mocker.patch("services.save_competitions")
     mock_save_bookings = mocker.patch("services.save_bookings")
 
-    club = {"name": "Club test", "points": 100}
-    competition = {"name": "Competition test", "places": 50}
+    club = {"id": "club_test", "name": "Club test", "points": 100}
+    competition = {"id": "comp_test", "name": "Competition test", "places": 50}
     clubs = [club]
     competitions = [competition]
     bookings = []

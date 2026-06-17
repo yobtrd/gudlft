@@ -20,6 +20,7 @@ dev = [
     "ruff>=0.15.16",
 ]
 test = [
+    "beautifulsoup4>=4.15.0",
     "coverage>=7.14.0",
     "locust>=1.6.0",
     "pytest>=9.0.3",

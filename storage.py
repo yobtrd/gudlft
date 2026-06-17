@@ -17,7 +17,12 @@ def load_json(path):
 
 
 def save_json(path, key, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    path = get_path(path)
+
+    dir_name = os.path.dirname(path)
+    if dir_name:
+        os.makedirs(dir_name, exist_ok=True)
+
     with open(path, "w") as f:
         json.dump({key: data}, f, indent=4)
 
@@ -48,19 +53,19 @@ def load_bookings(path="bookings.json"):
 
 def save_clubs(clubs, path="clubs.json"):
     clubs_to_save = [{**c, "points": str(c["points"])} for c in clubs]
-    save_json(get_path(path), "clubs", clubs_to_save)
+    save_json(path, "clubs", clubs_to_save)
 
 
 def save_competitions(competitions, path="competitions.json"):
     comps_to_save = [{**c, "places": str(c["places"])} for c in competitions]
-    save_json(get_path(path), "competitions", comps_to_save)
+    save_json(path, "competitions", comps_to_save)
 
 
 def save_bookings(bookings, path="bookings.json"):
     bookings_to_save = [
         {**b, "places_booked": str(b["places_booked"])} for b in bookings
     ]
-    save_json(get_path(path), "bookings", bookings_to_save)
+    save_json(path, "bookings", bookings_to_save)
 
 
 def get_club_by_email(email, clubs):
@@ -72,9 +77,9 @@ def get_club_by_email(email, clubs):
     return club
 
 
-def get_club_by_name(name, clubs):
-    return next((c for c in clubs if c["name"] == name), None)
+def get_competition_by_id(id, competitions):
+    return next((c for c in competitions if c["id"] == id), None)
 
 
-def get_competition_by_name(name, competitions):
-    return next((c for c in competitions if c["name"] == name), None)
+def get_club_by_id(id, clubs):
+    return next((c for c in clubs if c["id"] == id), None)

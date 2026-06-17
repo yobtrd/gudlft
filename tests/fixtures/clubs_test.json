@@ -1,32 +1,40 @@
-{"clubs":[
+{
+  "clubs": [
     {
-        "name":"valid_club",
-        "email":"validemail@valid.com",
-        "points":"10"
+      "name": "Valid Club",
+      "id": "valid_club",
+      "email": "validemail@valid.com",
+      "points": "10"
     },
     {
-        "name":"15_points_club",
-        "email":"15@valid.com",
-        "points":"15"
-    },
-        {
-        "name":"2_points_club",
-        "email":"2@valid.com",
-        "points":"2"
+      "name": "15 Points Club",
+      "id": "15_points_club",
+      "email": "15@valid.com",
+      "points": "15"
     },
     {
-        "name":"13_points_club",
-        "email":"13@valid.com",
-        "points":"13"
+      "name": "2 Points Club",
+      "id": "2_points_club",
+      "email": "2@valid.com",
+      "points": "2"
     },
     {
-        "name":"no_points_club",
-        "email":"no@valid.com",
-        "points":"0"
+      "name": "13 Points Club",
+      "id": "13_points_club",
+      "email": "13@valid.com",
+      "points": "13"
     },
     {
-        "name":"999_points_club",
-        "email":"999@valid.com",
-        "points":"999"
-    }        
-]}
+      "name": "No Points Club",
+      "id": "no_points_club",
+      "email": "no@valid.com",
+      "points": "0"
+    },
+    {
+      "name": "999 Points Club",
+      "id": "999_points_club",
+      "email": "999@valid.com",
+      "points": "999"
+    }
+  ]
+}

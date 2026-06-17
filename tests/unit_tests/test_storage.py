@@ -4,8 +4,8 @@ import pytest
 
 from storage import (
     get_club_by_email,
-    get_club_by_name,
-    get_competition_by_name,
+    get_club_by_id,
+    get_competition_by_id,
     load_bookings,
     load_clubs,
     load_competitions,
@@ -175,7 +175,7 @@ def test_save_competitions_converts_places_in_str(tmp_path):
     assert saved_data["competitions"][0]["places"] == "15"
 
 
-# Getters (by email / name)
+# Getters
 # ===============================
 def test_get_club_by_email_valid():
     clubs = [
@@ -202,32 +202,29 @@ def test_get_club_by_mail_empty():
         get_club_by_email("", club)
 
 
-def test_get_club_by_name_valid():
-    clubs = [{"name": "Club test1"}, {"name": "Club test2"}]
+def test_get_club_by_id_valid():
+    clubs = [{"id": "club_test1"}, {"id": "club_test_2"}]
 
-    result = get_club_by_name("Club test1", clubs)
-    assert result["name"] == "Club test1"
+    result = get_club_by_id("club_test1", clubs)
+    assert result["id"] == "club_test1"
 
 
-def test_get_club_by_name_invalid():
-    club = [{"name": "Club test1"}]
+def test_get_club_by_id_invalid():
+    clubs = [{"id": "club_test1"}]
 
-    result = get_club_by_name("Club test2", club)
+    result = get_club_by_id("club_test2", clubs)
     assert result is None
 
 
-def test_get_competition_by_name_valid():
-    competitions = [
-        {"name": "Competition test1"},
-        {"name": "Competition test2"},
-    ]
+def test_get_competition_by_id_valid():
+    competition = [{"id": "competition_test1"}, {"id": "competition_test_2"}]
 
-    result = get_competition_by_name("Competition test1", competitions)
-    assert result["name"] == "Competition test1"
+    result = get_competition_by_id("competition_test1", competition)
+    assert result["id"] == "competition_test1"
 
 
-def test_get_competition_by_name_invalid():
-    competition = [{"name": "Competition test1"}]
+def test_get_competition_by_invalid():
+    competition = [{"id": "competition_test1"}]
 
-    result = get_competition_by_name("Competition test2", competition)
+    result = get_competition_by_id("competition_test2", competition)
     assert result is None

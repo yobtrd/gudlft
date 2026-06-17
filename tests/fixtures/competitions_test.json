@@ -1,39 +1,46 @@
 {
-    "competitions": [
-        {
-            "name": "25_places_competition",
-            "date": "2030-03-27 10:00:00",
-            "places": "25"
-        },
-        {
-            "name": "18_places_competition",
-            "date": "2030-03-27 10:00:00",
-            "places": "18"
-        },
-        {
-            "name": "5_places_competition",
-            "date": "2030-10-22 13:30:00",
-            "places": "5"
-        },
-        {
-            "name": "no_places_competition",
-            "date": "2030-10-22 13:30:00",
-            "places": "0"
-        },
-        {
-            "name": "valid_competition",
-            "date": "2030-10-22 13:30:00",
-            "places": "10"
-        },
-        {
-            "name": "past_competition",
-            "date": "2020-10-22 13:30:00",
-            "places": "5"
-        },
-        {
-            "name": "999_places_competition",
-            "date": "2030-10-22 13:30:00",
-            "places": "999"
-        }
-    ]
+  "competitions": [
+    {
+      "name": "25 Places Competition",
+      "id": "25_places_competition",
+      "date": "2030-03-27 10:00:00",
+      "places": "25"
+    },
+    {
+      "name": "18 Places Competition",
+      "id": "18_places_competition",
+      "date": "2030-03-27 10:00:00",
+      "places": "18"
+    },
+    {
+      "name": "5 Places Competition",
+      "id": "5_places_competition",
+      "date": "2030-10-22 13:30:00",
+      "places": "5"
+    },
+    {
+      "name": "No Places Competition",
+      "id": "no_places_competition",
+      "date": "2030-10-22 13:30:00",
+      "places": "0"
+    },
+    {
+      "name": "Valid Competition",
+      "id": "valid_competition",
+      "date": "2030-10-22 13:30:00",
+      "places": "10"
+    },
+    {
+      "name": "Past Competition",
+      "id": "past_competition",
+      "date": "2020-10-22 13:30:00",
+      "places": "5"
+    },
+    {
+      "name": "999 Places Competition",
+      "id": "999_places_competition",
+      "date": "2030-10-22 13:30:00",
+      "places": "999"
+    }
+  ]
 }
