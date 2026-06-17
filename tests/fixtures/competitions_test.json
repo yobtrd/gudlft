@@ -6,6 +6,11 @@
             "places": "25"
         },
         {
+            "name": "18_places_competition",
+            "date": "2030-03-27 10:00:00",
+            "places": "18"
+        },
+        {
             "name": "5_places_competition",
             "date": "2030-10-22 13:30:00",
             "places": "5"
@@ -24,6 +29,11 @@
             "name": "past_competition",
             "date": "2020-10-22 13:30:00",
             "places": "5"
+        },
+        {
+            "name": "999_places_competition",
+            "date": "2030-10-22 13:30:00",
+            "places": "999"
         }
     ]
 }

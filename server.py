@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from services import (
@@ -19,9 +21,12 @@ from storage import (
 app = Flask(__name__)
 app.secret_key = "something_special"
 
-
-competitions = load_competitions()
-clubs = load_clubs()
+if os.getenv("APP_ENV") == "locust":
+    competitions = load_competitions("tests/fixtures/competitions_test.json")
+    clubs = load_clubs("tests/fixtures/clubs_test.json")
+else:
+    competitions = load_competitions()
+    clubs = load_clubs()
 
 
 def render_welcome_page(club):

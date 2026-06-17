@@ -65,7 +65,6 @@ def update_and_save_booking(club, competition, clubs, competitions, places_requi
     club["points"] -= places_required
     competition["places"] -= places_required
     bookings = update_booking_json(club, competition, places_required)
-
     save_clubs(clubs)
     save_competitions(competitions)
     save_bookings(bookings)

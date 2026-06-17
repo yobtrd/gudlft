@@ -6,17 +6,27 @@
     },
     {
         "name":"15_points_club",
-        "email":"validemail@valid.com",
+        "email":"15@valid.com",
         "points":"15"
     },
-    {
+        {
         "name":"2_points_club",
-        "email":"validemail@valid.com",
+        "email":"2@valid.com",
         "points":"2"
     },
     {
+        "name":"13_points_club",
+        "email":"13@valid.com",
+        "points":"13"
+    },
+    {
         "name":"no_points_club",
-        "email":"validemail@valid.com",
+        "email":"no@valid.com",
         "points":"0"
-    }    
+    },
+    {
+        "name":"999_points_club",
+        "email":"999@valid.com",
+        "points":"999"
+    }        
 ]}
