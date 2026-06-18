@@ -1,13 +1,17 @@
+import threading
+import time
 from copy import deepcopy
 
 import pytest
+from selenium import webdriver
 
-from server import app as original_app, load_bookings, load_clubs, load_competitions
-
-
-@pytest.fixture
-def sample_club():
-    return {"name": "Sample Club", "points": "20"}
+from server import (
+    app as original_app,
+    load_bookings,
+    load_clubs,
+    load_competitions,
+)
+from storage import save_bookings, save_clubs, save_competitions
 
 
 @pytest.fixture
@@ -50,3 +54,54 @@ def mock_data(mocker, test_clubs, test_competitions):
     mocker.patch("services.save_bookings", return_value=None)
 
     return {"clubs": clubs_copy, "competitions": competitions_copy}
+
+
+@pytest.fixture
+def persistence_data(tmp_path, mocker, test_clubs, test_competitions):
+    clubs_path = tmp_path / "clubs.json"
+    competitions_path = tmp_path / "competitions.json"
+    bookings_path = tmp_path / "bookings.json"
+    save_clubs(test_clubs, clubs_path)
+    save_competitions(test_competitions, competitions_path)
+    clubs = load_clubs(clubs_path)
+    competitions = load_competitions(competitions_path)
+
+    mocker.patch("server.clubs", clubs)
+    mocker.patch("server.competitions", competitions)
+
+    mocker.patch("services.save_clubs", lambda x: save_clubs(x, clubs_path))
+    mocker.patch(
+        "services.save_competitions", lambda x: save_competitions(x, competitions_path)
+    )
+    mocker.patch("services.save_bookings", lambda x: save_bookings(x, bookings_path))
+    mocker.patch("server.load_bookings", lambda: load_bookings(bookings_path))
+
+    return {"clubs": clubs, "competitions": competitions}
+
+
+@pytest.fixture
+def live_server():
+    original_app.testing = False
+
+    def run():
+        original_app.run(
+            host="127.0.0.1",
+            port=5001,
+            use_reloader=False,
+            debug=False,
+        )
+
+    thread = threading.Thread(target=run)
+    thread.daemon = True
+    thread.start()
+
+    time.sleep(1)
+    yield "http://127.0.0.1:5001"
+
+
+@pytest.fixture
+def browser(live_server):
+    browser = webdriver.Firefox()
+    browser.get(live_server)
+    yield browser
+    browser.quit()

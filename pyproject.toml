@@ -25,7 +25,6 @@ test = [
     "locust>=1.6.0",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
-    "pytest-flask>=1.3.0",
     "pytest-mock>=3.15.1",
     "selenium>=4.44.0",
 ]

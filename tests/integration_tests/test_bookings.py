@@ -1,8 +1,6 @@
 from bs4 import BeautifulSoup
 
-
-def get_data(data, id):
-    return next(d for d in data if d["id"] == id)
+from tests.helpers import get_data
 
 
 # GET /show_summary

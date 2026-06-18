@@ -1,3 +1,6 @@
+from tests.helpers import get_data
+
+
 # GET /index
 # ===================
 def test_index_returns_200(client):
@@ -10,7 +13,7 @@ def test_index_returns_200(client):
 # POST /show_summary
 # ====================
 def test_valid_email_can_connect(mock_data, client):
-    valid_club = mock_data["clubs"][0]
+    valid_club = get_data(mock_data["clubs"], "valid_club")
 
     response = client.post("/show_summary", data={"email": valid_club["email"]})
 
