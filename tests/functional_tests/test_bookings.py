@@ -13,7 +13,6 @@ def test_booking(live_server, browser, mock_data):
 
     browser.get(f"{live_server}/book/{competition['id']}/{club['id']}")
     assert browser.current_url.endswith(f"/book/{competition['id']}/{club['id']}")
-    print(browser.page_source)
     assert f"Places available: {initial_places}" in browser.page_source
     assert f"Points available: {initial_points}" in browser.page_source
 

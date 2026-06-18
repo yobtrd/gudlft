@@ -78,8 +78,14 @@ def get_club_by_email(email, clubs):
 
 
 def get_competition_by_id(id, competitions):
-    return next((c for c in competitions if c["id"] == id), None)
+    competition = next((c for c in competitions if c["id"] == id), None)
+    if competition is None:
+        raise LookupError("Competition not found")
+    return competition
 
 
 def get_club_by_id(id, clubs):
-    return next((c for c in clubs if c["id"] == id), None)
+    club = next((c for c in clubs if c["id"] == id), None)
+    if club is None:
+        raise LookupError("Club not found")
+    return club

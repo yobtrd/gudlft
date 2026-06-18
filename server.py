@@ -68,15 +68,15 @@ def show_summary():
         return redirect(url_for("index"))
 
 
-@app.route("/book/<competition>/<club>")
-def book(competition, club):
+@app.route("/book/<competition_id>/<club_id>")
+def book(competition_id, club_id):
     try:
-        club = get_club_by_id(club, clubs)
-        competition = get_competition_by_id(competition, competitions)
+        club = get_club_by_id(club_id, clubs)
+        competition = get_competition_by_id(competition_id, competitions)
         return render_booking_page(club, competition)
-    except (ValueError, LookupError):
+    except LookupError:
         flash("Something went wrong-please try again")
-        return render_welcome_page(club)
+        return redirect(url_for("index"))
 
 
 @app.route("/purchase_places", methods=["POST"])
@@ -84,13 +84,11 @@ def purchase_places():
     club = get_club_by_id(request.form.get("club"), clubs)
     competition = get_competition_by_id(request.form.get("competition"), competitions)
     places_required = int(request.form["places"])
-
     try:
         validate_booking(club, competition, places_required)
         update_and_save_booking(club, competition, clubs, competitions, places_required)
         flash("Great-booking complete!")
         return render_welcome_page(club)
-
     except BookingValidationError as e:
         flash(str(e))
         return render_booking_page(club, competition, status_code=400)

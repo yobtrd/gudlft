@@ -127,6 +127,16 @@ def test_booking_template_dont_display_already_booked_if_none(
     assert "Places already booked for this competition:" not in response.data.decode()
 
 
+def test_bookings_route_get_invalid_id(client):
+    response = client.get("/book/invalid_competition_id/invalid_club_id")
+
+    assert response.location == "/"
+    assert response.status_code == 302
+
+    redirected = client.get(response.location)
+    assert b"Something went wrong" in redirected.data
+
+
 # POST /purchase_places
 # ==================================
 def test_club_book_valid_amount(mock_data, client):

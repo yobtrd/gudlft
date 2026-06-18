@@ -212,8 +212,8 @@ def test_get_club_by_id_valid():
 def test_get_club_by_id_invalid():
     clubs = [{"id": "club_test1"}]
 
-    result = get_club_by_id("club_test2", clubs)
-    assert result is None
+    with pytest.raises(LookupError, match="Club not found"):
+        get_club_by_id("club_test2", clubs)
 
 
 def test_get_competition_by_id_valid():
@@ -224,7 +224,7 @@ def test_get_competition_by_id_valid():
 
 
 def test_get_competition_by_invalid():
-    competition = [{"id": "competition_test1"}]
+    competitions = [{"id": "competition_test1"}]
 
-    result = get_competition_by_id("competition_test2", competition)
-    assert result is None
+    with pytest.raises(LookupError, match="Competition not found"):
+        get_competition_by_id("competition_test2", competitions)

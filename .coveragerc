@@ -1,0 +1,8 @@
+[run]
+omit = 
+    tests/*
+    */tests/*
+
+[report]
+exclude_lines =
+    if os.getenv\("APP_ENV"\) == "locust"

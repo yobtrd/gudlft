@@ -7,4 +7,6 @@ env
 venv
 .envrc
 .vscode
+.coverage
+htmlcov
 __pycache__
