@@ -3,7 +3,7 @@ from selenium.webdriver.common.by import By
 from tests.helpers import get_data, load_tmp_data, login
 
 
-def test_persitence_booking(live_server, browser, persistence_data, tmp_path):
+def test_persitence_saving_booking(live_server, browser, persistence_data, tmp_path):
     club = get_data(persistence_data["clubs"], "15_points_club")
     competition = get_data(persistence_data["competitions"], "25_places_competition")
 

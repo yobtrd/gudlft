@@ -43,6 +43,10 @@ def test_bookings():
 
 @pytest.fixture
 def mock_data(mocker, test_clubs, test_competitions):
+    """Patch global server variables with test copies.
+    Mocks all persistence functions to avoid side effects.
+    Returns data copies.
+    """
     clubs_copy = deepcopy(test_clubs)
     competitions_copy = deepcopy(test_competitions)
 
@@ -58,6 +62,12 @@ def mock_data(mocker, test_clubs, test_competitions):
 
 @pytest.fixture
 def persistence_data(tmp_path, mocker, test_clubs, test_competitions):
+    """Setup isolated test environment with:
+    - Temporary JSON files
+    - Patched persistence functions
+    - Consistent initial state
+    Returns dict of loaded test data.
+    """
     clubs_path = tmp_path / "clubs.json"
     competitions_path = tmp_path / "competitions.json"
     bookings_path = tmp_path / "bookings.json"
@@ -81,6 +91,12 @@ def persistence_data(tmp_path, mocker, test_clubs, test_competitions):
 
 @pytest.fixture
 def live_server():
+    """Run Flask app in background thread during tests.
+    - Uses non-testing mode for realistic behavior
+    - Daemon thread ensures clean test termination
+    - 1s delay guarantees server availability
+    Yields root URL for Selenium tests.
+    """
     original_app.testing = False
 
     def run():

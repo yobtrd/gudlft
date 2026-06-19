@@ -8,10 +8,13 @@ from utils import current_time, parse_date
 
 
 class BookingValidationError(Exception):
+    """Custom exception for booking validation failures."""
+
     pass
 
 
 def get_already_booked(club, competition, bookings):
+    """Calculate total places already booked by club for given competition."""
     return sum(
         b["places_booked"]
         for b in bookings
@@ -20,6 +23,16 @@ def get_already_booked(club, competition, bookings):
 
 
 def validate_booking(club, competition, places_required):
+    """Validate booking request against business rules.
+    Checks:
+    - Competition date validity
+    - Club points sufficiency
+    - Competition places availability
+    - Maximum 12 places per competition per club
+
+    Raises:
+        BookingValidationError: With specific failure reason
+    """
     bookings = load_bookings()
     already_booked = get_already_booked(club, competition, bookings)
     competition_date = parse_date(competition["date"])
@@ -37,6 +50,7 @@ def validate_booking(club, competition, places_required):
 
 
 def enrich_competition(competition):
+    """Returns new dict with computed fields (has_places, is_current)."""
     return {
         **competition,
         "has_places": competition["places"] > 0,
@@ -45,6 +59,9 @@ def enrich_competition(competition):
 
 
 def update_booking_json(club, competition, places_required):
+    """Create new booking entry with current timestamp.
+    Returns updated bookings list.
+    """
     bookings = load_bookings()
     competition_id = competition["id"]
     club_id = club["id"]
@@ -62,6 +79,13 @@ def update_booking_json(club, competition, places_required):
 
 
 def update_and_save_booking(club, competition, clubs, competitions, places_required):
+    """Persist booking changes across all datasets.
+    Updates:
+    - Club points
+    - Competition places
+    - Booking records
+    Saves all modified data to JSON files.
+    """
     club["points"] -= places_required
     competition["places"] -= places_required
     bookings = update_booking_json(club, competition, places_required)

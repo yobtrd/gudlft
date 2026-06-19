@@ -21,6 +21,7 @@ from storage import (
 app = Flask(__name__)
 app.secret_key = "something_special"
 
+# Load test-specific data for Locust performance tests
 if os.getenv("APP_ENV") == "locust":
     competitions = load_competitions("tests/fixtures/competitions_test.json")
     clubs = load_clubs("tests/fixtures/clubs_test.json")
@@ -30,6 +31,7 @@ else:
 
 
 def render_welcome_page(club):
+    """Prepares booking-ready competition data for frontend."""
     enriched_competitions = [enrich_competition(c) for c in competitions]
     return render_template(
         "welcome.html", club=club, competitions=enriched_competitions
@@ -37,6 +39,7 @@ def render_welcome_page(club):
 
 
 def render_booking_page(club, competition, status_code=200):
+    """Computes booking limits before template rendering."""
     bookings = load_bookings()
     already_booked = get_already_booked(club, competition, bookings)
     max_places = min(club["points"], competition["places"], 12 - already_booked)
@@ -54,11 +57,20 @@ def render_booking_page(club, competition, status_code=200):
 
 @app.route("/")
 def index():
+    """Display login form and point board link.
+    Single entry point with email field.
+    """
     return render_template("index.html")
 
 
 @app.route("/show_summary", methods=["POST"])
 def show_summary():
+    """Process email login and display club dashboard.
+    - Validates email format
+    - Looks up club by email
+    - Displays competition list
+    - Redirects with error if invalid
+    """
     email = request.form.get("email")
     try:
         club = get_club_by_email(email, clubs)
@@ -70,6 +82,12 @@ def show_summary():
 
 @app.route("/book/<competition_id>/<club_id>")
 def book(competition_id, club_id):
+    """Display booking form for specific competition.
+    - Validates club/competition IDs
+    - Calculates available places
+    - Shows booking interface
+    - Handles invalid lookups
+    """
     try:
         club = get_club_by_id(club_id, clubs)
         competition = get_competition_by_id(competition_id, competitions)
@@ -81,6 +99,15 @@ def book(competition_id, club_id):
 
 @app.route("/purchase_places", methods=["POST"])
 def purchase_places():
+    """Process booking submission.
+    - Validates booking constraints
+    - Updates all related datasets
+    - Confirms success or returns errors
+
+    Handles:
+    - Invalid dates/points/places
+    - Concurrent booking limits
+    """
     club = get_club_by_id(request.form.get("club"), clubs)
     competition = get_competition_by_id(request.form.get("competition"), competitions)
     places_required = int(request.form["places"])
@@ -96,9 +123,13 @@ def purchase_places():
 
 @app.route("/points_board", methods=["get"])
 def show_points_board():
+    """Display clubs ranking by points.
+    Public view showing all clubs and their current points.
+    """
     return render_template("board.html", clubs=load_clubs())
 
 
 @app.route("/logout")
 def logout():
+    """Terminate session and return to login page."""
     return redirect(url_for("index"))
