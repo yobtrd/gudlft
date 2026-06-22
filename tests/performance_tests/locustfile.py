@@ -2,7 +2,7 @@ import random
 
 from locust import HttpUser, between, task
 
-WEIGHT_ENDPOINT = 4
+WEIGHT_ENDPOINT = 3
 WEIGHT_FLOW = 2
 WEIGHT_STRESS = 1
 
